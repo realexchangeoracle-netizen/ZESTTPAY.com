@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ZestPay Verify OTP</title>
+  <style>
+    body {
+      background: linear-gradient(135deg, #000, #111);
+      color: #fff;
+      font-family: Arial, sans-serif;
+      display: flex; justify-content: center; align-items: center;
+      height: 100vh; margin: 0;
+    }
+    .container {
+      background: rgba(0,0,0,0.7);
+      padding: 30px;
+      border-radius: 12px;
+      max-width: 400px; width: 100%;
+      text-align: center;
+      box-shadow: 0 0 15px rgba(0,255,100,0.4);
+    }
+    input {
+      width: 100%; padding: 12px;
+      margin: 10px 0; border: none; border-radius: 6px;
+      background: #222; color: #fff;
+      text-align: center; font-size: 18px; letter-spacing: 4px;
+    }
+    button {
+      width: 100%; padding: 12px; border: none;
+      border-radius: 6px; font-weight: bold;
+      background: linear-gradient(90deg,#00c853,#19a24c);
+      color: #000; cursor: pointer;
+    }
+    button:hover { transform: scale(1.05); }
+    .message {
+      margin-top: 15px; padding: 10px;
+      border-radius: 6px; font-size: 14px;
+    }
+    .error { background: #ff4c4c; color: #fff; }
+    .success { background: #00c853; color: #000; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Enter OTP</h2>
+    <p>We sent a 6-digit code to your email.</p>
+    <input type="text" id="otp" maxlength="6" placeholder="------">
+    <button onclick="verifyOTP()">Verify</button>
+    <div id="message"></div>
+  </div>
+
+<script>
+async function verifyOTP() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const email = urlParams.get("email");
+  const otp = document.getElementById("otp").value.trim();
+  const msgBox = document.getElementById("message");
+  msgBox.innerHTML = "";
+
+  if (!otp) {
+    msgBox.innerHTML = `<div class="message error">OTP required</div>`;
+    return;
+  }
+
+  try {
+    const res = await fetch("/verify", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ email, otp })
+    });
+    const data = await res.json();
+
+    if (data.status === "ok") {
+      msgBox.innerHTML = `<div class="message success">✅ Email verified successfully! Redirecting...</div>`;
+      setTimeout(()=>{ window.location.href = "/login"; }, 2000);
+    } else {
+      msgBox.innerHTML = `<div class="message error">${data.message}</div>`;
+    }
+  } catch (err) {
+    msgBox.innerHTML = `<div class="message error">Server error, try again.</div>`;
+  }
+}
+</script>
+</body>
+</html>

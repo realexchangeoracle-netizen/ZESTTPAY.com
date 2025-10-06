@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Crypto Dashboard</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0e0e0e;
+      color: #fff;
+      padding: 20px;
+    }
+    h1 {
+      color: #00ff88;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    #search {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+      border: none;
+    }
+    .coin {
+      background: #1a1a1a;
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 12px;
+      font-size: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .coin:hover {
+      background: #222;
+    }
+    .price {
+      color: #00ff88;
+    }
+  </style>
+</head>
+<body>
+  <h1>Top 50 Cryptos</h1>
+  <input type="text" id="search" placeholder="Search coin...">
+
+  <div id="prices"></div>
+
+  <script>
+    let allCoins = [];
+
+    async function fetchPrices() {
+      let res = await fetch("/prices");
+      let data = await res.json();
+      allCoins = data;
+      displayCoins(data);
+    }
+
+    function displayCoins(coins) {
+      let container = document.getElementById("prices");
+      container.innerHTML = "";
+      coins.forEach(c => {
+        let div = document.createElement("div");
+        div.className = "coin";
+        div.innerHTML = `
+          <span>${c.name} (${c.symbol.toUpperCase()})</span>
+          <span class="price">$${c.current_price.toLocaleString()}</span>
+        `;
+        div.onclick = () => {
+          window.location.href = "/coin/" + c.id;
+        };
+        container.appendChild(div);
+      });
+    }
+
+    document.getElementById("search").addEventListener("input", function() {
+      let value = this.value.toLowerCase();
+      let filtered = allCoins.filter(c => c.name.toLowerCase().includes(value) || c.symbol.toLowerCase().includes(value));
+      displayCoins(filtered);
+    });
+
+    fetchPrices();
+    setInterval(fetchPrices, 10000); // refresh every 10s
+  </script>
+</body>
+</html>

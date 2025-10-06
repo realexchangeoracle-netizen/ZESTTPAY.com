@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZestPay Mailbox</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background:#000; /* match register page */
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      height:100vh;
+      margin:0;
+    }
+    .box {
+      background:white;
+      padding:30px 25px;
+      border-radius:15px;
+      box-shadow:0 8px 25px rgba(0,0,0,0.4);
+      width:370px;
+      transition:transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .box:hover {
+      transform:translateY(-5px);
+      box-shadow:0 12px 30px rgba(0,0,0,0.5);
+    }
+    h2 {
+      text-align:center;
+      color:white;
+      background:linear-gradient(90deg,#00c853,#009c3d);
+      padding:12px;
+      border-radius:10px;
+      margin:-10px -10px 20px -10px;
+      font-size:18px;
+      letter-spacing:1px;
+    }
+    input, textarea {
+      width:100%;
+      padding:12px;
+      margin:10px 0;
+      border:1px solid #ccc;
+      border-radius:8px;
+      font-size:14px;
+    }
+    input:focus, textarea:focus {
+      border-color:#00c853;
+      outline:none;
+      box-shadow:0 0 5px rgba(0,200,83,0.5);
+    }
+    button {
+      width:100%;
+      padding:14px;
+      background:#00c853;
+      color:white;
+      font-weight:bold;
+      border:none;
+      border-radius:8px;
+      cursor:pointer;
+      font-size:15px;
+      transition:background 0.3s ease;
+    }
+    button:hover {
+      background:#009c3d;
+    }
+    #msg {
+      text-align:center;
+      margin-top:15px;
+      font-size:14px;
+      min-height:25px;
+    }
+
+    /* ZestPay Loading Animation */
+    .loading {
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      gap:6px;
+    }
+    .dot {
+      width:10px;
+      height:10px;
+      background:#00c853;
+      border-radius:50%;
+      animation:bounce 0.6s infinite alternate;
+    }
+    .dot:nth-child(2) {
+      animation-delay:0.2s;
+    }
+    .dot:nth-child(3) {
+      animation-delay:0.4s;
+    }
+    @keyframes bounce {
+      from { transform: translateY(0); }
+      to { transform: translateY(-10px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>EMAIL US IF YOU HAVE ANY PROBLEM</h2>
+    <input type="text" id="name" placeholder="Your Name">
+    <input type="email" id="email" placeholder="Your Email">
+    <textarea id="message" rows="4" placeholder="Write your message..."></textarea>
+    <button onclick="sendMessage()">Send</button>
+    <div id="msg"></div>
+  </div>
+
+  <script>
+    async function sendMessage(){
+      const name=document.getElementById("name").value.trim();
+      const email=document.getElementById("email").value.trim();
+      const message=document.getElementById("message").value.trim();
+      const msgBox=document.getElementById("msg");
+
+      if(!name||!email||!message){
+        msgBox.textContent="⚠️ All fields are required";
+        msgBox.style.color="red";
+        return;
+      }
+
+      // Show ZestPay bouncing animation
+      msgBox.innerHTML = `
+        <div class="loading">
+          <div class="dot"></div>
+          <div class="dot"></div>
+          <div class="dot"></div>
+        </div>
+        <p style="margin-top:5px;color:#000;"></p>
+      `;
+
+      try{
+        const res=await fetch("/send",{
+          method:"POST",
+          headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({name,email,message})
+        });
+        const data=await res.json();
+        if(data.status==="success"){
+          msgBox.textContent="✅ Message sent successfully!..";
+          msgBox.style.color="green";
+
+          // Redirect to dashboard after short delay
+          setTimeout(()=>{
+            window.location.href="/dashboard"; 
+          },2000);
+
+        }else{
+          msgBox.textContent="❌ "+data.msg;
+          msgBox.style.color="red";
+        }
+      }catch(err){
+        msgBox.textContent="❌ Failed to connect to server";
+        msgBox.style.color="red";
+      }
+    }
+  </script>
+</body>
+</html>
